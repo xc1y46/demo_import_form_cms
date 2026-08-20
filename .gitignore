@@ -40,3 +40,5 @@ generated
 public/uploads
 
 package-lock.json
+
+/dist/

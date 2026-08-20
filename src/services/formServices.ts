@@ -1,10 +1,11 @@
 import { pool } from "../db/database";
+import { tableName as tbl } from "../enums/db";
+import { pagingQuery } from "../util/queryUtil";
 
-export async function getAllImportForms() {
+export async function getAllImportForms(req: any) {
     const result = await pool.query(`
         SELECT 
             f.id,
-            format_name,
             legal_reference_1 as format_ref_1,
             legal_reference_2 as format_ref_2,
             form_title,
@@ -12,10 +13,12 @@ export async function getAllImportForms() {
             unit,
             department,
             warehouse_name
-        FROM form f
-        LEFT JOIN form_format ff
+        FROM ${tbl.form} f
+        LEFT JOIN ${tbl.formFormat} ff
         ON f.form_format_id = ff.id
         WHERE f.deleted = false
+        ORDER BY f.last_modified DESC
+        ${pagingQuery(req.query.pageIndex, req.query.pageSize)}
     `);
 
     return result.rows;

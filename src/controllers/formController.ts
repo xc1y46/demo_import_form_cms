@@ -3,7 +3,7 @@ import { getAllImportForms } from "../services/formServices";
 
 export async function getAllForms(req: Request, res: Response) {
     try {
-        const forms = await getAllImportForms();
+        const forms = await getAllImportForms(req);
         res.json(forms);
     } catch (error) {
         console.error(error);
