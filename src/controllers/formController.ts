@@ -1,14 +1,22 @@
 import { Request, Response } from "express";
-import { getAllImportForms } from "../services/formServices";
+import { parseAndValidate } from "../lib/validator";
+import { ListFormsRequestSchema } from "../dto/form/dto";
+import { getListForms } from "../services/formServices";
+import { sendErrorResponse } from "../util/responseUtil";
 
 export async function getAllForms(req: Request, res: Response) {
     try {
-        const forms = await getAllImportForms(req);
+        parseAndValidate(ListFormsRequestSchema, req.query);
+
+        const forms = await getListForms(req);
         res.json(forms);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            message: "Internal server error"
-        });
+
+    } catch (error: any) {
+       sendErrorResponse(req, res, error, error.customValidateError ? 400 : 500);
     }
 }
+
+
+
+
+
