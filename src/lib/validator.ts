@@ -1,10 +1,13 @@
 import { z } from "zod";
-import { ErrorField, ErrorModel, ErrorType } from "../enums/errorMessage";
+import { ErrorField, TableModel, ErrorType } from "../enums/messages";
 import { pool } from "../db/database";
+import { StringUtil as su } from "../util/stringUtil";
 
-export function customValidate(condition: boolean, errorMessages: string) {
+//Validate điều kiện tùy ý
+export function customValidate(condition: boolean, errorMessages: string, statusCode: number) {
     if (condition) {
         throw {
+            statusCode: statusCode,
             customValidateError: true,
             message: errorMessages ?? "Custom validate error",
         };
@@ -17,6 +20,7 @@ export function parseAndValidate(schema: z.ZodTypeAny, data: any) {
 
     if (errMess !== "") {
         throw {
+            statusCode: 400,
             customValidateError: true,
             message: errMess,
         };
@@ -24,6 +28,46 @@ export function parseAndValidate(schema: z.ZodTypeAny, data: any) {
 
     return schema.parse(data);
 }
+
+//Check xem id có tồn tại hay ko
+export async function checkRecordExists (
+    modelName: string,
+    id: number | string,
+    modelDeletedFlag: string = "",
+    customErrorMessage: string = ""
+) {
+    const errMess = await validateExistRecord(modelName, modelDeletedFlag, id);
+
+    if (errMess !== "") {
+        throw {
+            statusCode: 400,
+            customValidateError: true,
+            message: customErrorMessage === "" ? errMess : customErrorMessage,
+        };
+    }
+}
+
+//Check các trường dữ liệu ko được trùng đã có ở db
+export async function checkDuplicateData(
+    modelName: string,
+    isEdit: boolean = false,
+    data: any,
+    fields: string[],
+    addtionalConditions: any = null,
+    modelDeletedFlag: string = "",
+    customErrorMessage: string = ""
+) {
+    const errMess = await validateDuplicateData(modelName, modelDeletedFlag, isEdit, data, fields, addtionalConditions);
+
+    if (errMess !== "") {
+        throw {
+            statusCode: 400,
+            customValidateError: true,
+            message: customErrorMessage === "" ? errMess : customErrorMessage,
+        };
+    }
+}
+
 
 function validateZod(schema: z.ZodTypeAny, data: any): string {
     const result = schema.safeParse(data);
@@ -72,23 +116,6 @@ function validateZod(schema: z.ZodTypeAny, data: any): string {
     return "";
 }
 
-//Check xem id có tồn tại hay ko
-export async function checkRecordExists(
-    modelName: string,
-    id: number | string,
-    modelDeletedFlag: string = "",
-    customErrorMessage: string = ""
-) {
-    const errMess = await validateExistRecord(modelName, modelDeletedFlag, id);
-
-    if (errMess !== "") {
-        throw {
-            customValidateError: true,
-            message: customErrorMessage === "" ? errMess : customErrorMessage,
-        };
-    }
-}
-
 async function validateExistRecord(
     modelName: string,
     modelDeletedFlag: string = "", //Bỏ qua các bản ghi bị xóa mềm
@@ -105,12 +132,50 @@ async function validateExistRecord(
 
     const result = await pool.query(`SELECT 1 FROM ${modelName} WHERE ${condition}`);
 
-    const modelMessName = Object.hasOwn(ErrorModel, modelName.toString())
-        ? ErrorModel[modelName.toString() as keyof typeof ErrorModel]
+    const modelMessName = Object.hasOwn(TableModel, modelName.toString())
+        ? TableModel[modelName.toString() as keyof typeof TableModel]
         : modelName.toString();
 
     if (!result.rowCount || result.rows.length === 0) {
         return `${modelMessName} ${ErrorType.NotExistOrDeleted}`;
+    }
+
+    return "";
+}
+
+async function validateDuplicateData(
+    modelName: string,
+    modelDeletedFlag: string = "", //Bỏ qua các bản ghi bị xóa mềm
+    isEdit: boolean = false, //Ko tính bản ghi hiện tại nếu đang update
+    data: any,
+    fields: string[], //Các trường cần check
+    addtionalConditions: { name: string, value: any, equal: boolean} | null = null //Điều kiện đi kèm thêm cho mọi trường cần check
+): Promise<string> {
+
+    for (const field of fields) {
+        const rightFieldName = su.toCamelCaseString(field);
+        const trimmedValue = data[rightFieldName];
+
+        if (trimmedValue === undefined || trimmedValue === null || trimmedValue === "") {
+            continue;
+        }
+
+        const condition = `
+            ${isEdit ? "id <> " + data.id : "true"} AND
+            ${modelDeletedFlag !== "" ? `${modelDeletedFlag} = false` : "true"} AND 
+            ${addtionalConditions !== null ? `${addtionalConditions.name} ${addtionalConditions.equal ? " = " : " <> "} ${addtionalConditions.value}` : "true"} AND 
+            ${field} = $1
+        `;
+
+        const result = await pool.query(`SELECT 1 FROM ${modelName} WHERE ${condition}`, [trimmedValue]);
+
+        const fieldMessName = Object.hasOwn(ErrorField, rightFieldName.toLowerCase())
+            ? ErrorField[rightFieldName.toLowerCase() as keyof typeof ErrorField]
+            : rightFieldName;
+
+        if (result.rows.length > 0) {
+            return `${fieldMessName} ${ErrorType.Exist}`;
+        }
     }
 
     return "";

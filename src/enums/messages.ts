@@ -3,11 +3,12 @@
 export enum ErrorField {
     pageindex = "trang hiện tại",
     pagesize = "số trang",
+    receiptcode = "mã phiếu",
 }
 
-export enum ErrorModel {
-    form = "Phiếu",
-    form_format = "Mẫu phiếu",
+export enum TableModel {
+    receipt = "Phiếu",
+    receipt_format = "Mẫu phiếu",
     items = "Mặt hàng",
 }
 
@@ -26,4 +27,11 @@ export enum ErrorType {
     //Ghép đằng trước
     Required = "Phải nhập dữ liệu",
     InvalidField = "Trường dữ liệu",
+}
+
+export enum SuccessAction {
+    //Trước
+    delete = "Xoá",
+    create = "Tạo mới",
+    update = "Cập nhật",
 }
