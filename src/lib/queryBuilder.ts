@@ -26,35 +26,35 @@ export const queryBuilder = {
         var query: string[] = [];
 
         conditions.map((c, index) => {
-            if(c.value !== null && c.value !== undefined) {
-                switch(operation){
-                    case "SELECT":
-                    {
-                        query.push(`${c.name} ${c.condition} $${index += 1}`);
-                        params.push(
-                            c.condition == "LIKE" ?
-                            su.wrapString(c.value, "%") : c.value
-                        );
-                        break;
-                    }
-                    case "DELETE":
-                    {
-                        query.push(`${c.name} = $${index += 1}`);
-                        params.push(c.value);
-                        break;
-                    }
-                    case "UPDATE":
-                    {
-                        query.push(`${c.name} = $${index += 2}`);
-                        params.push(c.value);
-                        break;
-                    }
-                    case "CREATE":
-                    {
-                        query.push(`$${index += 1}`);
-                        params.push(c.value);
-                        break;
-                    }
+            switch(operation){
+                case "SELECT":
+                {
+                    if(c.value == null || c.value == undefined) break;
+                    query.push(`${c.name} ${c.condition} $${index += 1}`);
+                    params.push(
+                        c.condition == "LIKE" ?
+                        su.wrapString(c.value, "%") : c.value
+                    );
+                    break;
+                }
+                case "DELETE":
+                {
+                    if(c.value == null || c.value == undefined) break;
+                    query.push(`${c.name} = $${index += 1}`);
+                    params.push(c.value);
+                    break;
+                }
+                case "UPDATE":
+                {
+                    query.push(`${c.name} = $${index += 2}`);
+                    params.push(c.value);
+                    break;
+                }
+                case "CREATE":
+                {
+                    query.push(`$${index += 1}`);
+                    params.push(c.value);
+                    break;
                 }
             }
         })

@@ -48,7 +48,7 @@ export async function getReceiptDetail(req: any) {
     var query = `
         SELECT
             r.id,
-            format_name,
+            format_display_name,
             legal_reference_1,
             legal_reference_2,
             receipt_title,

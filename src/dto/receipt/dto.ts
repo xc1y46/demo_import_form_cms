@@ -1,4 +1,4 @@
-import { nullable, z } from "zod";
+import { z } from "zod";
 import { emptyNullableString } from "../customSchema"
 
 export const ListReceiptsRequestSchema = z.object({
