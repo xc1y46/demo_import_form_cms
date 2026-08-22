@@ -4,12 +4,15 @@ export enum ErrorField {
     pageindex = "Trang hiện tại",
     pagesize = "Số trang",
     receiptcode = "Mã phiếu",
-    itemcode = "Mã mặt hàng cùng đơn"
+    itemcode = "Mã mặt hàng cùng đơn",
+    receiptformatid = "Id mẫu phiếu",
+    formatinternalname = "Tên hệ thống của mẫu phiếu",
+    receipttitle = "Tên phiếu"
 }
 
 export enum TableModel {
-    receipt = "Phiếu",
-    receipt_format = "Mẫu phiếu",
+    receipt = "Đơn phiếu",
+    receipt_format = "Mẫu đơn",
     items = "Mặt hàng",
 }
 
