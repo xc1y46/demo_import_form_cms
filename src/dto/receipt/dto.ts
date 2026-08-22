@@ -16,8 +16,7 @@ export const DeleteOrGetDetailReceiptRequestSchema = z.object({
     id: z.coerce.number().int().nonnegative(),
 });
 
-const itemsSchema = z.object({
-    id: z.number().int().nonnegative().nullable().default(null),
+const ItemsSchema = z.object({
     itemName: z.string().max(255),
 	itemCode: z.string().max(255),
 	unitOfMesurement: z.string().max(100),
@@ -46,7 +45,10 @@ export const UpdateReceiptRequestSchema = z.object({
     totalItemsPrice: z.number().nonnegative().default(0),
     totalMonetaryValue: z.string().max(255),
     attachedDocumentAmount: z.number().int().nonnegative(),
-    items: z.array(itemsSchema).default([]),
+    items: z.array(z.object({
+        id: z.number().int().nonnegative().nullable().default(null),
+        ...ItemsSchema.shape
+    })).default([]),
 });
 
 export const CreateReceiptRequestSchema = z.object({
@@ -67,5 +69,5 @@ export const CreateReceiptRequestSchema = z.object({
     totalItemsPrice: z.number().nonnegative().default(0),
     totalMonetaryValue: z.string().max(255),
     attachedDocumentAmount: z.number().int().nonnegative(),
-    items: z.array(itemsSchema).default([]),
+    items: z.array(ItemsSchema).default([]),
 });

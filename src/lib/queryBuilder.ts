@@ -1,8 +1,7 @@
 import { StringUtil as su } from "../util/stringUtil";
 import { PoolClient } from "pg";
 
-export type operationType = "SELECT" | "DELETE" | "CREATE" | "UPDATE"
-
+type operationType = "SELECT" | "DELETE" | "CREATE" | "UPDATE"
 type conditionType = "="| "<>" | "LIKE" | "IN";
 type conditionParam = {
     name: string,

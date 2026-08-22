@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
-import { parseAndValidate, checkRecordExists, checkDuplicateData } from "../lib/validator";
-import { StringUtil as su } from "../util/stringUtil";
+import { parseAndValidate, checkRecordExists, checkDuplicateData, checkMatchingParent } from "../lib/validator";
 import { responseUtil as ru } from "../util/responseUtil";
 import * as dto from "../dto/receipt/dto";
 import * as service from "../services/receiptServices";
@@ -10,7 +9,7 @@ export async function getAllReceipts(req: Request, res: Response) {
         const request = parseAndValidate(dto.ListReceiptsRequestSchema, req.query);
         
         const receipts = await service.getReceiptList(request);
-        res.json(su.toCamelCase(receipts));
+        res.json(receipts);
 
     } catch (error: any) {
        ru.sendErrorResponse(req, res, error);
@@ -28,7 +27,7 @@ export async function getReceipt(req: Request, res: Response) {
         )
 
         const receipts = await service.getReceiptDetail(request);
-        res.json(su.toCamelCase(receipts));
+        res.json(receipts);
 
     } catch (error: any) {
        ru.sendErrorResponse(req, res, error);
@@ -75,6 +74,7 @@ export async function updateReceipt(req: Request, res: Response) {
         for (let item of request.items ?? []) {
             if(item && item.id) {
                 await checkRecordExists("items", item.id, "deleted");
+                await checkMatchingParent("items", [item.id], "receipt", "receipt_id", request.id);
             }
 
             await checkDuplicateData (

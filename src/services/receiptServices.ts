@@ -34,7 +34,7 @@ export async function getReceiptList(req: any) {
     `;
 
     const result = await pool.query(query, q.params);
-    return result.rows;
+    return su.toCamelCase(result.rows);
 }
 
 export async function getReceiptDetail(req: any) {
@@ -49,8 +49,8 @@ export async function getReceiptDetail(req: any) {
         SELECT
             r.id,
             format_display_name,
-            legal_reference_1,
-            legal_reference_2,
+            legal_reference_first,
+            legal_reference_second,
             receipt_title,
             receipt_code,
             receipt_date,
@@ -92,7 +92,7 @@ export async function getReceiptDetail(req: any) {
     `;
 
     const result = await pool.query(query, q.params);
-    return result.rows[0];
+    return su.toCamelCase(result.rows[0]);
 }
 
 export async function softDeleteReceipt(req: any) {
@@ -124,6 +124,7 @@ export async function updateReceiptWithItems(req: any) {
         const temp = keys.map((k: any) => {
             return qb.condition(su.toSnakeCaseString(k), "=", rest[k]);
         })
+        temp.push(qb.condition("last_modified", "=", new Date()));
         const q = qb.conditionQuery(temp, "UPDATE");
 
         var query = `
@@ -138,6 +139,13 @@ export async function updateReceiptWithItems(req: any) {
         ]);
 
         //items
+        req.items = req.items.map((i: any) =>{
+            return {
+                ...i,
+                last_modified: new Date()
+            }
+        });
+
         await qb.createUpdateSubtableTx(client, "items", req.items, "receipt_id", req.id);
     });
 }
@@ -149,10 +157,12 @@ export async function createReceiptWithItems(req: any) {
 
         var fieldNames: string[] = [];
         keys.map(k => {fieldNames.push(su.toSnakeCaseString(k))});
+        fieldNames.push("last_modified");
 
         const temp = keys.map((k: any) => {
             return qb.condition("", "=", rest[k]);
         })
+        temp.push(qb.condition("last_modified", "=", new Date()));
         const q = qb.conditionQuery(temp, "CREATE");
 
         var query = `
@@ -165,8 +175,14 @@ export async function createReceiptWithItems(req: any) {
         const newId = result.rows[0].id;
 
         //items
-        await qb.createUpdateSubtableTx(client, "items", req.items, "receipt_id", newId);
+        req.items = req.items.map((i: any) =>{
+            return {
+                ...i,
+                last_modified: new Date()
+            }
+        });
 
+        await qb.createUpdateSubtableTx(client, "items", req.items, "receipt_id", newId);
         return newId;
     });
 }

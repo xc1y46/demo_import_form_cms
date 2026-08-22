@@ -68,6 +68,26 @@ export async function checkDuplicateData(
     }
 }
 
+//Check id bảng phụ có thuộc về dữ liệu bảng chính đang tương tác ko
+export async function checkMatchingParent(
+    modelName: string,
+    ids: any[],
+    parentModelName: string,
+    parentRefFieldname: string,
+    parentId: any,
+    customErrorMessage: string = ""
+) {
+    const errMess = await validateMatchingParent(modelName, ids, parentModelName, parentRefFieldname, parentId);
+
+    if (errMess !== "") {
+        throw {
+            statusCode: 400,
+            customValidateError: true,
+            message: customErrorMessage === "" ? errMess : customErrorMessage,
+        };
+    }
+}
+
 
 function validateZod(schema: z.ZodTypeAny, data: any): string {
     const result = schema.safeParse(data);
@@ -84,6 +104,7 @@ function validateZod(schema: z.ZodTypeAny, data: any): string {
         switch (true) {
             case message.includes("required"):
             case message.includes("expected number, received nan"):
+                return `${field} ${ErrorType.WrongDataType}`;
             case message.includes("expected boolean, received null"):
                 return `${ErrorType.Required} ${field}`;
             case message.includes("must contain at least"):
@@ -94,6 +115,10 @@ function validateZod(schema: z.ZodTypeAny, data: any): string {
                 return `${field} ${ErrorType.NumTooSmall}`;
             case message.includes("must be less than or equal"):
                 return `${field} ${ErrorType.NumTooBig}`;
+            case message.includes("expected")
+                && (message.includes("received undefined")
+                || message.includes("received null")):
+                return `${ErrorType.Required} ${field}`;
             case message.includes("expected string, received"):
             case message.includes("expected number, received"):
             case message.includes("expected date, received"):
@@ -154,7 +179,7 @@ async function validateDuplicateData(
 
     for (const field of fields) {
         const rightFieldName = su.toCamelCaseString(field);
-        const trimmedValue = data[rightFieldName];
+        const trimmedValue = !data[rightFieldName] ? data[field] : data[rightFieldName];
 
         if (trimmedValue === undefined || trimmedValue === null || trimmedValue === "") {
             continue;
@@ -169,14 +194,37 @@ async function validateDuplicateData(
 
         const result = await pool.query(`SELECT 1 FROM ${modelName} WHERE ${condition}`, [trimmedValue]);
 
-        const fieldMessName = Object.hasOwn(ErrorField, rightFieldName.toLowerCase())
+        if (result.rows.length > 0) {
+            const fieldMessName = Object.hasOwn(ErrorField, rightFieldName.toLowerCase())
             ? ErrorField[rightFieldName.toLowerCase() as keyof typeof ErrorField]
             : rightFieldName;
 
-        if (result.rows.length > 0) {
             return `${fieldMessName} ${ErrorType.Exist} (${trimmedValue})`;
         }
     }
 
+    return "";
+}
+
+async function validateMatchingParent(
+    modelName: string,
+    ids: any[],
+    parentModelName: string,
+    parentRefFieldname: string,
+    parentId: any,
+): Promise<string> {
+
+    for (const id of ids) {
+        const result = await pool.query(
+            `SELECT 1 FROM ${modelName} WHERE id = $1 AND ${parentRefFieldname} = $2`,
+            [id, parentId]
+        );
+
+        if (result.rows.length == 0) {
+            return TableModel[modelName as keyof typeof TableModel] + " " +
+                ErrorType.NotExist + " trong " +
+                TableModel[parentModelName as keyof typeof TableModel] + ` (id: ${id})`;
+        }
+    }
     return "";
 }
