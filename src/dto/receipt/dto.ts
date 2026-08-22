@@ -16,6 +16,18 @@ export const DeleteOrGetDetailReceiptRequestSchema = z.object({
     id: z.coerce.number().int().nonnegative(),
 });
 
+const itemsSchema = z.object({
+    id: z.number().int().nonnegative().nullable().default(null),
+    itemName: z.string().max(255),
+	itemCode: z.string().max(255),
+	unitOfMesurement: z.string().max(100),
+	documentedQuantity: z.number().int().nonnegative().default(0),
+	receivedQuantity: z.number().int().nonnegative().default(0),
+	unitPrice: z.number().nonnegative().default(0),
+	totalPrice: z.number().nonnegative().default(0),
+    deleted: z.boolean().default(false)
+});
+
 export const UpdateReceiptRequestSchema = z.object({
     id: z.number().int().nonnegative(),
     receiptCode: z.string().max(255),
@@ -34,6 +46,7 @@ export const UpdateReceiptRequestSchema = z.object({
     totalItemsPrice: z.number().nonnegative().default(0),
     totalMonetaryValue: z.string().max(255),
     attachedDocumentAmount: z.number().int().nonnegative(),
+    items: z.array(itemsSchema).default([]),
 });
 
 export const CreateReceiptRequestSchema = z.object({
@@ -54,4 +67,5 @@ export const CreateReceiptRequestSchema = z.object({
     totalItemsPrice: z.number().nonnegative().default(0),
     totalMonetaryValue: z.string().max(255),
     attachedDocumentAmount: z.number().int().nonnegative(),
+    items: z.array(itemsSchema).default([]),
 });

@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import { Pool, PoolClient } from "pg";
 
 export const pool = new Pool({
     host: process.env.DB_HOST,
@@ -7,3 +7,22 @@ export const pool = new Pool({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME
 });
+
+export async function transaction<T>(
+    callback: (client: PoolClient) => Promise<T>
+): Promise<T> {
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+        const result = await callback(client);
+        await client.query("COMMIT");
+        return result;
+        
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+}

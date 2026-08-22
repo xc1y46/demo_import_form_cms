@@ -73,6 +73,13 @@ export const StringUtil = {
         );
     },
 
+    toSnakeCaseString(value: string): string {
+        return value.replace(
+            /[A-Z]/g,
+            (char) => `_${char.toLowerCase()}`
+        );
+    },
+
     //Format default của postgres là YYYY/MM/DDT17:00:00.000Z
     dateToString(date: Date, format: string): string {
         const pad = (value: number) => value.toString().padStart(2, "0");

@@ -53,7 +53,7 @@ export async function checkDuplicateData(
     isEdit: boolean = false,
     data: any,
     fields: string[],
-    addtionalConditions: any = null,
+    addtionalConditions: { name: string, value: any, equal: boolean} | null = null,
     modelDeletedFlag: string = "",
     customErrorMessage: string = ""
 ) {
@@ -161,9 +161,9 @@ async function validateDuplicateData(
         }
 
         const condition = `
-            ${isEdit ? "id <> " + data.id : "true"} AND
+            ${isEdit ? (data.id ? "id <> " + data.id : "true") : "true"} AND
             ${modelDeletedFlag !== "" ? `${modelDeletedFlag} = false` : "true"} AND 
-            ${addtionalConditions !== null ? `${addtionalConditions.name} ${addtionalConditions.equal ? " = " : " <> "} ${addtionalConditions.value}` : "true"} AND 
+            ${addtionalConditions !== null ? `${addtionalConditions.name} ${addtionalConditions.equal ? "=" : "<>"} ${addtionalConditions.value}` : "true"} AND 
             ${field} = $1
         `;
 
@@ -174,7 +174,7 @@ async function validateDuplicateData(
             : rightFieldName;
 
         if (result.rows.length > 0) {
-            return `${fieldMessName} ${ErrorType.Exist}`;
+            return `${fieldMessName} ${ErrorType.Exist} (${trimmedValue})`;
         }
     }
 

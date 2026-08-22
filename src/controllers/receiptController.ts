@@ -72,6 +72,21 @@ export async function updateReceipt(req: Request, res: Response) {
             "deleted"
         );
 
+        for (let item of request.items ?? []) {
+            if(item && item.id) {
+                await checkRecordExists("items", item.id, "deleted");
+            }
+
+            await checkDuplicateData (
+                "items",
+                true,
+                item,
+                ["item_code"],
+                {name: "receipt_id", equal: true, value: request.id},
+                "deleted"
+            );
+        }
+
         await service.updateReceiptWithItems(request);
         ru.sendSuccessResponse(res, "update", "receipt");
         

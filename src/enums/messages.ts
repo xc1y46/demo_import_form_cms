@@ -1,9 +1,10 @@
 //Do lỗi zod.parse() trả lại và tên bảng trong prisma viết hoa khác nhau nên để các
 //trường lowercase và hạ case khi dùng string tham chiếu vào 2 enum dưới
 export enum ErrorField {
-    pageindex = "trang hiện tại",
-    pagesize = "số trang",
-    receiptcode = "mã phiếu",
+    pageindex = "Trang hiện tại",
+    pagesize = "Số trang",
+    receiptcode = "Mã phiếu",
+    itemcode = "Mã mặt hàng cùng đơn"
 }
 
 export enum TableModel {
