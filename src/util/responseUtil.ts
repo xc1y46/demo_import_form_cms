@@ -9,9 +9,9 @@ export const responseUtil = {
             url: `[${req.method}]${req.originalUrl}`,
         });
 
-        const err = error as Error;
         res.status(error.statusCode || 500,).json({
-            message: err.message || "Internal Server Error",
+            customValidateError: error.customValidateError || undefined,
+            message: error.message || "Internal Server Error",
         });
     },
 
