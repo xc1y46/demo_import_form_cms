@@ -100,10 +100,7 @@ export async function createReceipt(req: Request, res: Response) {
         );
 
         const resultId = await service.createReceiptWithItems(request);
-
-        console.log("hehe", resultId)
-        
-        ru.sendSuccessResponse(res, "create", "receipt");
+        ru.sendSuccessResponse(res, "create", "receipt", {newId: resultId});
         
     } catch (error: any) {
        ru.sendErrorResponse(req, res, error);

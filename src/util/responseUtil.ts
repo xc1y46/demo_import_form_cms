@@ -15,12 +15,13 @@ export const responseUtil = {
         });
     },
 
-    sendSuccessResponse(res: any, action: string, model: string) {
+    sendSuccessResponse(res: any, action: string, model: string, additionContent: any = null) {
         res.status(200).json({
             message:
                 SuccessAction[action as keyof typeof SuccessAction] + " " +
                 TableModel[model as keyof typeof TableModel] +
-                " Thành công"
+                " Thành công",
+            result : additionContent || undefined
         });
     }
 }
