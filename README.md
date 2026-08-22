@@ -1,1 +1,3 @@
-# demo_import_form_cms
+- App api dùng express, pg cho db và zod cho validate
+- Bao gồm các service tương tác db, các controller api, bộ validate dùng flexible được, các ultility (util) và bộ queryBuilder để tối ưu code
+- Script generate database và tạo dữ liệu seed ở trong folder database ở ngoài cùng

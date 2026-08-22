@@ -1,0 +1,57 @@
+import { nullable, z } from "zod";
+import { emptyNullableString } from "../customSchema"
+
+export const ListReceiptsRequestSchema = z.object({
+    receiptCode: emptyNullableString().default(null),
+    unit: emptyNullableString().default(null),
+    department: emptyNullableString().default(null),
+    delivererName: emptyNullableString().default(null),
+    warehouseName: emptyNullableString().default(null),
+    warehouseLocation: emptyNullableString().default(null),
+    pageIndex: z.coerce.number().default(1),
+    pageSize: z.coerce.number().default(10),
+});
+
+export const DeleteOrGetDetailReceiptRequestSchema = z.object({
+    id: z.coerce.number().int().nonnegative(),
+});
+
+export const UpdateReceiptRequestSchema = z.object({
+    id: z.number().int().nonnegative(),
+    receiptCode: z.string().max(255),
+    receiptDate: z.string().max(10),
+    unit: z.string().max(100),
+    department: z.string().max(100),
+    debitAccount: emptyNullableString(z.string().max(100)).default(null),
+    creditAccount: emptyNullableString(z.string().max(100)).default(null),
+    delivererName: emptyNullableString(z.string().max(255)).default(null),
+    referenceType: emptyNullableString(z.string().max(255)).default(null),
+    referenceCode: emptyNullableString(z.string().max(255)).default(null),
+    referenceDate: emptyNullableString(z.string().max(10)).default(null),
+    referenceIssuer: emptyNullableString(z.string().max(255)).default(null),
+    warehouseName: z.string().max(255),
+    warehouseLocation: z.string().max(255),
+    totalItemsPrice: z.number().nonnegative().default(0),
+    totalMonetaryValue: z.string().max(255),
+    attachedDocumentAmount: z.number().int().nonnegative(),
+});
+
+export const CreateReceiptRequestSchema = z.object({
+    receiptFormatId: z.number().int().nonnegative(),
+    receiptCode: z.string().max(255),
+    receiptDate: z.string().max(10),
+    unit: z.string().max(100),
+    department: z.string().max(100),
+    debitAccount: emptyNullableString(z.string().max(100)).default(null),
+    creditAccount: emptyNullableString(z.string().max(100)).default(null),
+    delivererName: emptyNullableString(z.string().max(255)).default(null),
+    referenceType: emptyNullableString(z.string().max(255)).default(null),
+    referenceCode: emptyNullableString(z.string().max(255)).default(null),
+    referenceDate: emptyNullableString(z.string().max(10)).default(null),
+    referenceIssuer: emptyNullableString(z.string().max(255)).default(null),
+    warehouseName: z.string().max(255),
+    warehouseLocation: z.string().max(255),
+    totalItemsPrice: z.number().nonnegative().default(0),
+    totalMonetaryValue: z.string().max(255),
+    attachedDocumentAmount: z.number().int().nonnegative(),
+});

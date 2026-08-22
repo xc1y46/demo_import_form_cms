@@ -1,13 +1,26 @@
-export function sendErrorResponse(req: any, res: any, error: any, statusCode: number = 500) {
+import { TableModel, SuccessAction } from "../enums/messages";
 
-    console.error({
-        status: statusCode,
-        message: error.message || "Internal Server Error",
-        url: `${req.originalUrl}`,
-    });
+export const responseUtil = {
 
-    const err = error as Error;
-    res.status(statusCode).json({
-        message: err.message || "Internal Server Error",
-    });
+    sendErrorResponse(req: any, res: any, error: any) {
+        console.error({
+            status: error.statusCode || 500,
+            message: error.message || "Internal Server Error",
+            url: `[${req.method}]${req.originalUrl}`,
+        });
+
+        const err = error as Error;
+        res.status(error.statusCode || 500,).json({
+            message: err.message || "Internal Server Error",
+        });
+    },
+
+    sendSuccessResponse(res: any, action: string, model: string) {
+        res.status(200).json({
+            message:
+                SuccessAction[action as keyof typeof SuccessAction] + " " +
+                TableModel[model as keyof typeof TableModel] +
+                " Thành công"
+        });
+    }
 }

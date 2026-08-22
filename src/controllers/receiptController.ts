@@ -1,0 +1,111 @@
+import { Request, Response } from "express";
+import { parseAndValidate, checkRecordExists, checkDuplicateData } from "../lib/validator";
+import { StringUtil as su } from "../util/stringUtil";
+import { responseUtil as ru } from "../util/responseUtil";
+import * as dto from "../dto/receipt/dto";
+import * as service from "../services/receiptServices";
+
+export async function getAllReceipts(req: Request, res: Response) {
+    try {
+        const request = parseAndValidate(dto.ListReceiptsRequestSchema, req.query);
+        
+        const receipts = await service.getReceiptList(request);
+        res.json(su.toCamelCase(receipts));
+
+    } catch (error: any) {
+       ru.sendErrorResponse(req, res, error);
+    }
+}
+
+export async function getReceipt(req: Request, res: Response) {
+    try {
+        const request : any = parseAndValidate(dto.DeleteOrGetDetailReceiptRequestSchema, req.query);
+        
+        await checkRecordExists(
+            "receipt",
+            request.id,
+            "deleted"
+        )
+
+        const receipts = await service.getReceiptDetail(request);
+        res.json(su.toCamelCase(receipts));
+
+    } catch (error: any) {
+       ru.sendErrorResponse(req, res, error);
+    }
+}
+
+export async function deleteReceipt(req: Request, res: Response) {
+    try {
+        const request : any = parseAndValidate(dto.DeleteOrGetDetailReceiptRequestSchema, req.query);
+        
+        await checkRecordExists(
+            "receipt",
+            request.id,
+            "deleted"
+        )
+
+        await service.softDeleteReceipt(request);
+        ru.sendSuccessResponse(res, "delete", "receipt");
+        
+    } catch (error: any) {
+       ru.sendErrorResponse(req, res, error);
+    }
+}
+
+export async function updateReceipt(req: Request, res: Response) {
+    try {
+        const request : any = parseAndValidate(dto.UpdateReceiptRequestSchema, req.body);
+        
+        await checkRecordExists(
+            "receipt",
+            request.id,
+            "deleted"
+        );
+
+        await checkDuplicateData (
+            "receipt",
+            true,
+            request,
+            ["receipt_code"],
+            null,
+            "deleted"
+        );
+
+        await service.updateReceiptWithItems(request);
+        ru.sendSuccessResponse(res, "update", "receipt");
+        
+    } catch (error: any) {
+       ru.sendErrorResponse(req, res, error);
+    }
+}
+
+export async function createReceipt(req: Request, res: Response) {
+    try {
+        const request : any = parseAndValidate(dto.CreateReceiptRequestSchema, req.body);
+        
+        await checkRecordExists(
+            "receipt_format",
+            request.receiptFormatId,
+            "deleted"
+        );
+
+        await checkDuplicateData (
+            "receipt",
+            false,
+            request,
+            ["receipt_code"],
+            null,
+            "deleted"
+        );
+
+        const resultId = await service.createReceiptWithItems(request);
+
+        console.log("hehe", resultId)
+        
+        ru.sendSuccessResponse(res, "create", "receipt");
+        
+    } catch (error: any) {
+       ru.sendErrorResponse(req, res, error);
+    }
+}
