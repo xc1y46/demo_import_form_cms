@@ -1,4 +1,10 @@
-import { Pool, PoolClient } from "pg";
+import { Pool, PoolClient, types } from "pg";
+import "dotenv/config";
+
+//BIGINT
+types.setTypeParser(20, (value) => parseInt(value, 10));
+//NUMERIC
+types.setTypeParser(1700, (value) => parseFloat(value));
 
 export const pool = new Pool({
     host: process.env.DB_HOST,
