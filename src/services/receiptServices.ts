@@ -12,8 +12,8 @@ export async function getReceiptList(req: any) {
         qb.condition("r.deliverer_name", "LIKE", req.delivererName),
         qb.condition("r.warehouse_name", "LIKE", req.warehouseName),
         qb.condition("r.warehouse_location", "LIKE", req.unit),
-        req.receiptDateStart ? qb.condition("r.receipt_date", ">=", req.receiptDateStart) : null,
-        req.receiptDateEnd ? qb.condition("r.receipt_date", "<=", req.receiptDateEnd) : null,
+        req.receiptDateStart ? qb.condition("r.receipt_date", ">=", req.receiptDateStart): qb.condition("true", "=", true),
+        req.receiptDateEnd ? qb.condition("r.receipt_date", "<=", req.receiptDateEnd) : qb.condition("true", "=", true),
     ];
     const q = qb.conditionQuery(temp, "SELECT");
 

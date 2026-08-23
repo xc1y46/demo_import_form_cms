@@ -23,8 +23,6 @@ export async function getDropDownFormatList(req: any) {
         ORDER BY last_modified DESC
     `;
 
-    console.log("hehe", query);
-
     const result = await pool.query(query, q.params);
     return su.toCamelCase(result.rows);
 }

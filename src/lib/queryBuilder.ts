@@ -7,7 +7,7 @@ type conditionParam = {
     name: string,
     condition: conditionType,
     value: any,
-} | null;
+};
 
 export const queryBuilder = {
 
@@ -23,37 +23,41 @@ export const queryBuilder = {
     conditionQuery(conditions: conditionParam[], operation: operationType, indexOffset: number = 1) {
         var params: any[] = [];
         var query: string[] = [];
+        var conditionsLength = 0;
 
-        conditions.map((c, index) => {
-            if(c === null) return;
+        conditions.map((c) => {
             switch(operation){
                 case "SELECT":
                 {
                     if(c.value == null || c.value == undefined) break;
-                    query.push(`${c.name} ${c.condition} $${index += indexOffset}`);
+                    query.push(`${c.name} ${c.condition} $${indexOffset + conditionsLength}`);
                     params.push(
                         c.condition == "LIKE" ?
                         su.wrapString(c.value, "%") : c.value
                     );
+                    conditionsLength++;
                     break;
                 }
                 case "DELETE":
                 {
                     if(c.value == null || c.value == undefined) break;
-                    query.push(`${c.name} = $${index += indexOffset}`);
+                    query.push(`${c.name} = $${indexOffset + conditionsLength}`);
                     params.push(c.value);
+                    conditionsLength++;
                     break;
                 }
                 case "UPDATE":
                 {
-                    query.push(`${c.name} = $${index += indexOffset}`);
-                    params.push(c.value);
+                    query.push(`${c.name} = $${indexOffset + conditionsLength}`);
+                    params.push(c?.value);
+                    conditionsLength++;
                     break;
                 }
                 case "CREATE":
                 {
-                    query.push(`$${index += indexOffset}`);
+                    query.push(`$${indexOffset + conditionsLength}`);
                     params.push(c.value);
+                    conditionsLength++;
                     break;
                 }
             }
