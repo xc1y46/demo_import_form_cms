@@ -12,6 +12,8 @@ export async function getReceiptList(req: any) {
         qb.condition("r.deliverer_name", "LIKE", req.delivererName),
         qb.condition("r.warehouse_name", "LIKE", req.warehouseName),
         qb.condition("r.warehouse_location", "LIKE", req.unit),
+        req.receiptDateStart ? qb.condition("r.receipt_date", ">=", req.receiptDateStart) : null,
+        req.receiptDateEnd ? qb.condition("r.receipt_date", "<=", req.receiptDateEnd) : null,
     ];
     const q = qb.conditionQuery(temp, "SELECT");
 
@@ -24,7 +26,9 @@ export async function getReceiptList(req: any) {
             unit,
             department,
             warehouse_name,
-            r.last_modified
+            deliverer_name,
+            r.last_modified,
+            COUNT(*) OVER() AS total_count
         FROM receipt r
         LEFT JOIN receipt_format rf
         ON r.receipt_format_id = rf.id
@@ -125,7 +129,7 @@ export async function updateReceiptWithItems(req: any) {
             return qb.condition(su.toSnakeCaseString(k), "=", rest[k]);
         })
         temp.push(qb.condition("last_modified", "=", new Date()));
-        const q = qb.conditionQuery(temp, "UPDATE");
+        const q = qb.conditionQuery(temp, "UPDATE", 2);
 
         var query = `
             UPDATE receipt SET

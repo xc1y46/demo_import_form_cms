@@ -8,6 +8,8 @@ export const ListReceiptsRequestSchema = z.object({
     delivererName: emptyNullableString().default(null),
     warehouseName: emptyNullableString().default(null),
     warehouseLocation: emptyNullableString().default(null),
+    receiptDateStart: emptyNullableString(z.string().max(10)).default(null),
+    receiptDateEnd: emptyNullableString(z.string().max(10)).default(null),
     pageIndex: z.coerce.number().default(1),
     pageSize: z.coerce.number().default(10),
 });

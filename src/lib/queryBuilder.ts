@@ -2,12 +2,12 @@ import { StringUtil as su } from "../util/stringUtil";
 import { PoolClient } from "pg";
 
 type operationType = "SELECT" | "DELETE" | "CREATE" | "UPDATE"
-type conditionType = "="| "<>" | "LIKE" | "IN";
+type conditionType = "="| "<>" | "LIKE" | "IN" | ">=" | "<=";
 type conditionParam = {
     name: string,
     condition: conditionType,
     value: any,
-}
+} | null;
 
 export const queryBuilder = {
 
@@ -20,16 +20,17 @@ export const queryBuilder = {
         }
     },
 
-    conditionQuery(conditions: conditionParam[], operation: operationType) {
+    conditionQuery(conditions: conditionParam[], operation: operationType, indexOffset: number = 1) {
         var params: any[] = [];
         var query: string[] = [];
 
         conditions.map((c, index) => {
+            if(c === null) return;
             switch(operation){
                 case "SELECT":
                 {
                     if(c.value == null || c.value == undefined) break;
-                    query.push(`${c.name} ${c.condition} $${index += 1}`);
+                    query.push(`${c.name} ${c.condition} $${index += indexOffset}`);
                     params.push(
                         c.condition == "LIKE" ?
                         su.wrapString(c.value, "%") : c.value
@@ -39,19 +40,19 @@ export const queryBuilder = {
                 case "DELETE":
                 {
                     if(c.value == null || c.value == undefined) break;
-                    query.push(`${c.name} = $${index += 1}`);
+                    query.push(`${c.name} = $${index += indexOffset}`);
                     params.push(c.value);
                     break;
                 }
                 case "UPDATE":
                 {
-                    query.push(`${c.name} = $${index += 2}`);
+                    query.push(`${c.name} = $${index += indexOffset}`);
                     params.push(c.value);
                     break;
                 }
                 case "CREATE":
                 {
-                    query.push(`$${index += 1}`);
+                    query.push(`$${index += indexOffset}`);
                     params.push(c.value);
                     break;
                 }
