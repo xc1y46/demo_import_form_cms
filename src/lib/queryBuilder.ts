@@ -2,7 +2,7 @@ import { StringUtil as su } from "../util/stringUtil";
 import { PoolClient } from "pg";
 
 type operationType = "SELECT" | "DELETE" | "CREATE" | "UPDATE"
-type conditionType = "="| "<>" | "LIKE" | "IN" | ">=" | "<=";
+type conditionType = "="| "<>" | "LIKE" | "ILIKE" | "IN" | ">=" | "<=";
 type conditionParam = {
     name: string,
     condition: conditionType,
@@ -32,7 +32,7 @@ export const queryBuilder = {
                     if(c.value == null || c.value == undefined) break;
                     query.push(`${c.name} ${c.condition} $${indexOffset + conditionsLength}`);
                     params.push(
-                        c.condition == "LIKE" ?
+                        (c.condition == "LIKE" || c.condition == "ILIKE") ?
                         su.wrapString(c.value, "%") : c.value
                     );
                     conditionsLength++;
@@ -115,7 +115,7 @@ export const queryBuilder = {
                 const temp = keys.map((k: any) => {
                     return this.condition(su.toSnakeCaseString(k), "=", rest[k]);
                 })
-                const q = this.conditionQuery(temp, "UPDATE");
+                const q = this.conditionQuery(temp, "UPDATE", 2);
 
                 var query = `
                     UPDATE ${subModelName} SET

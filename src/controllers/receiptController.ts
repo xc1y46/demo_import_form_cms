@@ -37,7 +37,7 @@ export async function getReceipt(req: Request, res: Response) {
 export async function deleteReceipt(req: Request, res: Response) {
     try {
         const request : any = parseAndValidate(dto.DeleteOrGetDetailReceiptRequestSchema, req.query);
-        
+
         await checkRecordExists(
             "receipt",
             request.id,

@@ -6,7 +6,7 @@ export async function getDropDownFormatList(req: any) {
 
     const temp = [
         qb.condition("deleted", "=", false),
-        qb.condition("format_internal_name", "LIKE", req.formatName),
+        qb.condition("format_internal_name", "ILIKE", req.formatName),
     ];
     const q = qb.conditionQuery(temp, "SELECT");
 
@@ -32,7 +32,7 @@ export async function softDeleteFormat(req: any) {
         qb.condition("deleted", "=", true),
         qb.condition("last_modified", "=", new Date()),
     ];
-    const q = qb.conditionQuery(temp, "UPDATE");
+    const q = qb.conditionQuery(temp, "UPDATE", 2);
 
     var query = `
         UPDATE receipt_format SET

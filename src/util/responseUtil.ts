@@ -17,6 +17,7 @@ export const responseUtil = {
 
     sendSuccessResponse(res: any, action: string, model: string, additionContent: any = null) {
         res.status(200).json({
+            showSuccess: true,
             message:
                 SuccessAction[action as keyof typeof SuccessAction] + " " +
                 TableModel[model as keyof typeof TableModel] +

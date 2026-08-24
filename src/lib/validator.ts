@@ -108,8 +108,10 @@ function validateZod(schema: z.ZodTypeAny, data: any): string {
             case message.includes("expected boolean, received null"):
                 return `${ErrorType.Required} ${field}`;
             case message.includes("must contain at least"):
+            case message.includes("too small: expected string to have >="):
                 return `${field} ${ErrorType.TooShort}`;
             case message.includes("must contain at most"):
+            case message.includes("too big: expected string to have <="):
                 return `${field} ${ErrorType.TooLong}`;
             case message.includes("must be greater than or equal"):
                 return `${field} ${ErrorType.NumTooSmall}`;

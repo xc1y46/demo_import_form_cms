@@ -6,14 +6,14 @@ export async function getReceiptList(req: any) {
 
     const temp = [
         qb.condition("r.deleted", "=", false),
-        qb.condition("r.receipt_code", "LIKE", req.receiptCode),
-        qb.condition("r.unit", "LIKE", req.unit),
-        qb.condition("r.department", "LIKE", req.department),
-        qb.condition("r.deliverer_name", "LIKE", req.delivererName),
-        qb.condition("r.warehouse_name", "LIKE", req.warehouseName),
-        qb.condition("r.warehouse_location", "LIKE", req.unit),
-        req.receiptDateStart ? qb.condition("r.receipt_date", ">=", req.receiptDateStart): qb.condition("true", "=", true),
-        req.receiptDateEnd ? qb.condition("r.receipt_date", "<=", req.receiptDateEnd) : qb.condition("true", "=", true),
+        qb.condition("receipt_code", "ILIKE", req.receiptCode),
+        qb.condition("rf.receipt_title", "ILIKE", req.receiptTitle),
+        qb.condition("unit", "ILIKE", req.unit),
+        qb.condition("department", "ILIKE", req.department),
+        qb.condition("deliverer_name", "ILIKE", req.delivererName),
+        qb.condition("warehouse_name", "ILIKE", req.warehouseName),
+        req.receiptDateStart ? qb.condition("receipt_date", ">=", req.receiptDateStart): qb.condition("true", "=", true),
+        req.receiptDateEnd ? qb.condition("receipt_date", "<=", req.receiptDateEnd) : qb.condition("true", "=", true),
     ];
     const q = qb.conditionQuery(temp, "SELECT");
 
@@ -52,6 +52,7 @@ export async function getReceiptDetail(req: any) {
     var query = `
         SELECT
             r.id,
+            r.receipt_format_id,
             format_display_name,
             legal_reference_first,
             legal_reference_second,
@@ -83,7 +84,8 @@ export async function getReceiptDetail(req: any) {
                         'documented_quantity', i.documented_quantity,
                         'received_quantity', i.received_quantity,
                         'unit_price', i.unit_price,
-                        'total_price', i.total_price
+                        'total_price', i.total_price,
+                        'deleted', i.deleted
                     )
                 )
                 FROM items i
@@ -105,7 +107,7 @@ export async function softDeleteReceipt(req: any) {
         qb.condition("deleted", "=", true),
         qb.condition("last_modified", "=", new Date()),
     ];
-    const q = qb.conditionQuery(temp, "UPDATE");
+    const q = qb.conditionQuery(temp, "UPDATE", 2);
 
     var query = `
         UPDATE receipt SET

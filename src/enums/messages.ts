@@ -7,7 +7,9 @@ export enum ErrorField {
     itemcode = "Mã mặt hàng cùng đơn",
     receiptformatid = "Id mẫu phiếu",
     formatinternalname = "Tên hệ thống của mẫu phiếu",
-    receipttitle = "Tên phiếu"
+    receipttitle = "Tên phiếu",
+    receiptdatestart = "Ngày nhập",
+    receiptdateend = "Ngày nhập",
 }
 
 export enum TableModel {

@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { emptyNullableString } from "../customSchema"
+import { emptyNullableString } from "../customSchema";
 
 export const ListReceiptsRequestSchema = z.object({
-    receiptCode: emptyNullableString().default(null),
-    unit: emptyNullableString().default(null),
-    department: emptyNullableString().default(null),
-    delivererName: emptyNullableString().default(null),
-    warehouseName: emptyNullableString().default(null),
-    warehouseLocation: emptyNullableString().default(null),
+    receiptCode: emptyNullableString(z.string().max(255)).default(null),
+    receiptTitle: emptyNullableString(z.string().max(100)).default(null),
+    unit: emptyNullableString(z.string().max(100)).default(null),
+    department: emptyNullableString(z.string().max(100)).default(null),
+    delivererName: emptyNullableString(z.string().max(255)).default(null),
+    warehouseName: emptyNullableString(z.string().max(255)).default(null),
     receiptDateStart: emptyNullableString(z.string().max(10)).default(null),
     receiptDateEnd: emptyNullableString(z.string().max(10)).default(null),
     pageIndex: z.coerce.number().default(1),
